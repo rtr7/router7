@@ -84,7 +84,6 @@ func firstError(re *diag.EvalResult) string {
 }
 
 func graph(uplink string, ipv6 bool) *diag.Monitor {
-	const ip6allrouters = "ff02::2" // no /etc/hosts on gokrazy
 	graph := diag.Link(uplink).
 		Then(diag.DHCPv4().
 			Then(diag.Ping4Gateway().
@@ -96,8 +95,7 @@ func graph(uplink string, ipv6 bool) *diag.Monitor {
 				Then(diag.TCP6("lan0", "www.google.ch:80"))).
 			Then(diag.RouterAdvertisments(uplink).
 				Then(diag.Ping6Gateway().
-					Then(diag.TCP6(uplink, "www.google.ch:80")))).
-			Then(diag.Ping6("", ip6allrouters+"%"+uplink))
+					Then(diag.TCP6(uplink, "www.google.ch:80"))))
 	}
 	return diag.NewMonitor(graph)
 }
